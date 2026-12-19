@@ -63,6 +63,22 @@ import Testing
         shelf.shortcutPressed(text); #expect(!shelf.panel.isVisible)
     }
 
+    @Test func shortcutAddsACopiedFileURL() async throws {
+        let page = folder.appending(path: "my page 1.html"); try Data("<p>".utf8).write(to: page)
+        let board = pasteboard { _ in }
+        for text in [page.absoluteString, page.absoluteString + "#top\n"] {
+            board.clearContents(); board.setString(text, forType: .string)
+            shelf.shortcutPressed(board); try await settle()
+        }
+        #expect(shelf.items.map(\.name) == ["my page 1.html", "my page 1.html"])
+    }
+
+    @Test(arguments: ["https://example.com/page.html", "file://server/share/page.html", "see file:///tmp/page.html"])
+    func shortcutIgnoresOtherText(_ text: String) {
+        shelf.shortcutPressed(pasteboard { $0.setString(text, forType: .string) })
+        #expect(!shelf.isBusy && shelf.items.isEmpty && shelf.panel.isVisible)
+    }
+
     @Test func staysOpenWithReasonWhenAddingFails() async throws {
         let missing = folder.appending(path: "missing.txt") as NSURL
         shelf.take(pasteboard { $0.writeObjects([missing]) }); try await settle()

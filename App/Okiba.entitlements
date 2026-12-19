@@ -4,5 +4,8 @@
 <dict>
     <key>com.apple.security.app-sandbox</key>
     <true/>
+    <!-- A copied file URL carries no permission of its own, unlike a drag. Read-only. -->
+    <key>com.apple.security.temporary-exception.files.absolute-path.read-only</key>
+    <array><string>/</string></array>
 </dict>
 </plist>

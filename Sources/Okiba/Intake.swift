@@ -24,8 +24,17 @@ enum Intake {
             self = .image(png)
         } else if let tiff = pasteboard.data(forType: .tiff), let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
             self = .image(png)
+        } else if let url = Self.fileURL(in: pasteboard.string(forType: .string)) {
+            self = .files([url])
         } else {
             return nil
         }
+    }
+
+    /// A local file URL copied as text, such as from a browser's address bar.
+    private static func fileURL(in text: String?) -> URL? {
+        guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines), let url = URL(string: text), url.isFileURL,
+              ["", "localhost"].contains(url.host() ?? "") else { return nil }
+        return URL(filePath: url.path(percentEncoded: false))   // Drops any #fragment or ?query
     }
 }

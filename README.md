@@ -22,7 +22,7 @@ Requires macOS 15 or later and the Command Line Tools with Swift 6.2 or later (`
 | | |
 |---|---|
 | Add | Drag files onto the shelf |
-| Add copied files | `⌥V` (change it from the menu bar) |
+| Add copied files | `⌥V` (change it from the menu bar). Copied `file://` URLs work too |
 | Open or close | `⌥V` when nothing new is copied, or the menu bar |
 | Hand over | Drag out of the shelf (`⌘`-click to select several) |
 | Delete | `×` on a file, or `clear` |
@@ -30,6 +30,7 @@ Requires macOS 15 or later and the Command Line Tools with Swift 6.2 or later (`
 ## Notes
 
 - Files are copied when added. Originals are never changed.
+- Okiba has read-only access to your files, so that copied URLs work. It reads only what you add, and macOS may ask for permission the first time.
 - After you drag a file out, a copy is kept for 24 hours. You can delete it sooner from the menu bar.
 - Direct file imports reject network drives and cloud files that aren't downloaded.
 - Other apps may use their own network connections when you drag files to or from them.
