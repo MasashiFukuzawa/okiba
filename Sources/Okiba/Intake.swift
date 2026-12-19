@@ -24,17 +24,29 @@ enum Intake {
             self = .image(png)
         } else if let tiff = pasteboard.data(forType: .tiff), let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
             self = .image(png)
-        } else if let url = Self.fileURL(in: pasteboard.string(forType: .string)) {
+        } else if let url = Self.localFile(in: pasteboard.string(forType: .string)) {
             self = .files([url])
         } else {
             return nil
         }
     }
 
-    /// A local file URL copied as text, such as from a browser's address bar.
-    private static func fileURL(in text: String?) -> URL? {
-        guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines), let url = URL(string: text), url.isFileURL,
-              ["", "localhost"].contains(url.host() ?? "") else { return nil }
+    /// A file URL or a file path copied as text.
+    static func localFile(in text: String?, home: String = realHome) -> URL? {
+        guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
+        if text.hasPrefix("/") { return existingFile(at: text) }
+        if text.hasPrefix("~/") { return existingFile(at: home + text.dropFirst()) }
+        guard let url = URL(string: text), url.isFileURL, ["", "localhost"].contains(url.host() ?? "") else { return nil }
         return URL(filePath: url.path(percentEncoded: false))   // Drops any #fragment or ?query
     }
+
+    /// Text starting with "/" is often not a path, so only existing files count. Folders don't: "/" would copy the whole disk.
+    private static func existingFile(at path: String) -> URL? {
+        var info = stat()
+        if stat(path, &info) == 0 { return info.st_mode & S_IFMT == S_IFREG ? URL(filePath: path) : nil }
+        return errno == EPERM || errno == EACCES ? URL(filePath: path) : nil   // Let the import ask for permission
+    }
+
+    /// In the sandbox, "~" normally means the app's own container.
+    private static let realHome = getpwuid(getuid()).map { String(cString: $0.pointee.pw_dir) } ?? NSHomeDirectory()
 }

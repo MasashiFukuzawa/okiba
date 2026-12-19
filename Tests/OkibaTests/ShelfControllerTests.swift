@@ -73,7 +73,14 @@ import Testing
         #expect(shelf.items.map(\.name) == ["my page 1.html", "my page 1.html"])
     }
 
-    @Test(arguments: ["https://example.com/page.html", "file://server/share/page.html", "see file:///tmp/page.html"])
+    @Test func shortcutAddsACopiedPath() async throws {
+        let note = folder.appending(path: "my note.md"); try Data("#".utf8).write(to: note)
+        shelf.shortcutPressed(pasteboard { $0.setString(note.path + "\n", forType: .string) }); try await settle()
+        #expect(shelf.items.map(\.name) == ["my note.md"])
+        #expect(Intake.localFile(in: "~/my note.md", home: folder.path)?.path == note.path)
+    }
+
+    @Test(arguments: ["/", "/tmp", "/help", "~", "~/", "docs/note.md", "https://example.com/page.html", "file://server/share/page.html", "see file:///tmp/page.html"])
     func shortcutIgnoresOtherText(_ text: String) {
         shelf.shortcutPressed(pasteboard { $0.setString(text, forType: .string) })
         #expect(!shelf.isBusy && shelf.items.isEmpty && shelf.panel.isVisible)
